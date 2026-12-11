@@ -1,0 +1,37 @@
+import { memo } from "react"
+import { cn } from "@/lib/utils"
+
+type Stack = { status?: string; region?: string | null; confirmed?: string | null; confirmedAt?: number | null }
+type Snapshot = { at: number; source: string; v4?: Stack; v6?: Stack }
+const region = (x: unknown) => typeof x === "string" && /^[A-Z]{2}$/.test(x) ? x : null
+
+export function parseMetaLegal(raw: unknown): Snapshot | null {
+  if (typeof raw !== "string") return null
+  try {
+    const v = JSON.parse(raw)
+    return v && v.source === "Meta Legal" && Number.isFinite(v.at) && v.at > 0 && v.v4 && v.v6 ? v : null
+  } catch { return null }
+}
+
+export const MetaLegalStrip = memo(function MetaLegalStrip({ raw }: { raw?: string | null }) {
+  const data = parseMetaLegal(raw)
+  if (!data) return null
+  const stale = Date.now() - data.at > 13 * 3600000
+  return (
+    <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-1.5 text-[11px]" aria-label="Meta Legal">
+      <span className="text-muted-foreground">Meta Legal</span>
+      {(["v4", "v6"] as const).map(f => {
+        const s = data[f]
+        const observed = s?.status === "ok" ? region(s.region) : null
+        const confirmed = region(s?.confirmed)
+        const value = observed ?? confirmed
+        const uncertain = stale || !observed || observed !== confirmed
+        const tip = ["Meta Legal · "+f, new Date(data.at).toLocaleString(), "Observed: "+(observed ?? s?.status ?? "unknown"), "Confirmed: "+(confirmed ?? "—")].join("\n")
+        return <span key={f} data-tip={tip} title={tip} className={cn(
+          "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 leading-none tnum whitespace-nowrap",
+          uncertain ? "border-dashed opacity-70 text-muted-foreground" : value === "CN" ? "border-[color:var(--warn)] text-warn" : "border-border text-foreground"
+        )}><span className="text-muted-foreground">{f}</span><span>{value ?? "—"}{uncertain && value ? "*" : ""}</span></span>
+      })}
+    </div>
+  )
+})
