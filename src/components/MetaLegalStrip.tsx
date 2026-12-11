@@ -19,8 +19,9 @@ export const MetaLegalStrip = memo(function MetaLegalStrip({ raw, apiBase }: { r
   if (!data) return null
   const stale = Date.now() - data.at > 13 * 3600000
   return (
-    <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-1.5 text-[11px]" aria-label="Meta Legal">
-      <span className="text-muted-foreground">Meta Legal</span>
+    <div className="mt-2.5 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px]" aria-label="Meta Legal">
+      <span className="shrink-0 text-muted-foreground">Meta Legal</span>
+      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
       {(["v4", "v6"] as const).map(f => {
         const s = data[f]
         const observed = s?.status === "ok" ? region(s.region) : null
@@ -31,10 +32,11 @@ export const MetaLegalStrip = memo(function MetaLegalStrip({ raw, apiBase }: { r
         return <span key={f} data-tip={tip} title={tip} className={cn(
           "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 leading-none tnum whitespace-nowrap",
           uncertain ? "border-dashed border-border opacity-65 text-muted-foreground" : value === "CN"
-            ? "border-warn/45 bg-warn/10 text-warn"
-            : value === "US" ? "border-online/40 bg-online/10 text-online" : "border-border bg-muted/30 text-foreground"
+            ? "border-[color:var(--warn)] text-warn"
+            : "border-border text-foreground"
         )}><span className="text-muted-foreground">{f}</span>{value && <span className="pointer-events-none inline-flex"><Flag key={value} code={value} apiBase={apiBase} className="h-2.5 w-[15px] rounded-[1px]" /></span>}<span>{value ?? "—"}{uncertain && value ? "*" : ""}</span></span>
       })}
+      </div>
     </div>
   )
 })
