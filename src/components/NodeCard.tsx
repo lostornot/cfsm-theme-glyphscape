@@ -352,7 +352,7 @@ export const NodeCard = memo(function NodeCard({ node, price, remarks, rates, pr
               {t("累计")} {bytes(node.total_tx)}
             </span>
           </div>
-          <MetaLegalStrip raw={node.cfsmServer.meta_legal} />
+          <MetaLegalStrip raw={node.cfsmServer.meta_legal} apiBase={node.apiBase} />
           {node.unlock && <UnlockStrip info={node.unlock} className="mt-2.5" />}
           <CardPing node={node} onOpen={onOpen} />
           </div>
