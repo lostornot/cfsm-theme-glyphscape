@@ -90,6 +90,8 @@ export interface Server {
    * only when the admin turned on show_unlock; '' when never checked.
    */
   unlock_meta?: string
+  /** Independent Meta Legal region snapshot, optional on compatible hubs. */
+  meta_legal?: string | null
   loss_ct: number | null | false
   loss_cu: number | null | false
   loss_cm: number | null | false
