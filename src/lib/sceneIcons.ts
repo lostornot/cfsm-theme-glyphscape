@@ -37,3 +37,14 @@ export function sceneOff(shown: boolean, loading: boolean, sitePond: boolean, re
 export function sceneIcon(scene: string | null | undefined): string {
   return scene === "wraith" ? WRAITH_ICON : scene === "off" ? DEFAULT_ICON : KOI_ICON
 }
+
+/** Versioned, same-origin raster icons for browser chrome; keep the vector header art. */
+export const FAVICON_FILES = {
+  koi: "/assets/glyphscape-favicon-koi-v1.png",
+  wraith: "/assets/glyphscape-favicon-wraith-v1.png",
+  monitor: "/assets/glyphscape-favicon-monitor-v1.png",
+} as const
+
+export function sceneFavicon(scene: string | null | undefined): string {
+  return scene === "wraith" ? FAVICON_FILES.wraith : scene === "off" ? FAVICON_FILES.monitor : FAVICON_FILES.koi
+}

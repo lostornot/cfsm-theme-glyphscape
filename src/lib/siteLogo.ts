@@ -1,5 +1,5 @@
 import type { SiteConfig } from '@/types/cfsm'
-import { FALLBACK_ICON_ATTR } from '@/lib/sceneIcons'
+import { FALLBACK_ICON_ATTR, FAVICON_FILES } from '@/lib/sceneIcons'
 
 export { FALLBACK_ICON_ATTR }
 
@@ -93,6 +93,10 @@ export function syncDocumentFavicon(href: string, isCustom: boolean) {
     document.head.appendChild(link)
   }
   if (isCustom) {
+    if (link.getAttribute(FALLBACK_ICON_ATTR) === '1') {
+      link.removeAttribute('type')
+      link.removeAttribute('sizes')
+    }
     const current = link.getAttribute('href')?.trim() || ''
     if (link.getAttribute(FALLBACK_ICON_ATTR) !== '1' && current === href) {
       return
@@ -102,5 +106,12 @@ export function syncDocumentFavicon(href: string, isCustom: boolean) {
     return
   }
   link.setAttribute(FALLBACK_ICON_ATTR, '1')
+  if (Object.values(FAVICON_FILES).some(path => path === href)) {
+    link.type = 'image/png'
+    link.setAttribute('sizes', '32x32')
+  } else {
+    link.removeAttribute('type')
+    link.removeAttribute('sizes')
+  }
   if (link.getAttribute('href') !== href) link.href = href
 }

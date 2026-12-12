@@ -22,10 +22,14 @@ console.log('✓ dist/ structure check passed:', entries)
 // hub reads it before swapping in an admin favicon: one whole tag, still marked.
 const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')
 const iconTags = (indexHtml.match(/<link\b[^>]*>/gi) || []).filter((tag) => /\srel\s*=\s*["'](?:shortcut )?icon["']/i.test(tag))
-if (iconTags.length !== 1 || !/\sdata-glyphscape-icon="1"/.test(iconTags[0]) || !/\shref="data:image\/svg\+xml,/.test(iconTags[0])) {
+if (iconTags.length !== 1 || !/\sdata-glyphscape-icon="1"/.test(iconTags[0]) || !/\shref="\/?assets\/glyphscape-favicon-koi-v1\.png"/.test(iconTags[0]) || !/\stype="image\/png"/.test(iconTags[0])) {
   throw new Error(`index.html must declare one marked theme icon, found: ${iconTags.join(' ') || 'none'}`)
 }
-console.log('✓ default icon check passed')
+for (const scene of ['koi', 'wraith', 'monitor']) {
+  const png = fs.readFileSync(path.join(distDir, 'assets', `glyphscape-favicon-${scene}-v1.png`))
+  if (png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || png.readUInt32BE(16) !== 32 || png.readUInt32BE(20) !== 32) throw new Error(`Invalid ${scene} favicon`)
+}
+console.log('✓ default icon and raster scene assets check passed')
 
 // 2. Scan src/ to enforce endpoint whitelist and forbid REST polling
 const ALLOWED_ENDPOINTS = new Set([

@@ -33,7 +33,7 @@ import { preloadPond } from "@/lib/pond"
 import { preloadRealm } from "@/lib/realm"
 import { useRates } from "@/lib/rates"
 import { buildHashUrl, type DetailTab } from "@/lib/route"
-import { sceneIcon, sceneOff } from "@/lib/sceneIcons"
+import { sceneFavicon, sceneIcon, sceneOff } from "@/lib/sceneIcons"
 import { resolveCustomSiteLogo, syncDocumentFavicon } from "@/lib/siteLogo"
 import { cn } from "@/lib/utils"
 import type { SiteConfig } from "@/types/cfsm"
@@ -428,14 +428,15 @@ export default function App() {
   }, [activeScene])
 
   const sceneIconHref = sceneIcon(activeScene)
+  const sceneFaviconHref = sceneFavicon(activeScene)
   const customLogoHref = resolveCustomSiteLogo(primaryConfig)
   const hasCustomLogo = Boolean(customLogoHref)
   const [logoFailed, setLogoFailed] = useState(false)
   useEffect(() => setLogoFailed(false), [customLogoHref])
   const headerLogoHref = !logoFailed && customLogoHref ? customLogoHref : sceneIconHref
   useEffect(
-    () => syncDocumentFavicon(customLogoHref ?? sceneIconHref, hasCustomLogo),
-    [customLogoHref, sceneIconHref, hasCustomLogo],
+    () => syncDocumentFavicon(customLogoHref ?? sceneFaviconHref, hasCustomLogo),
+    [customLogoHref, sceneFaviconHref, hasCustomLogo],
   )
 
   const rates = useRates(!configLoading && config.live_rates)

@@ -5,7 +5,7 @@ import "@fontsource-variable/geist-mono/wght.css"
 
 import App from "./App.tsx"
 import "./index.css"
-import { FALLBACK_ICON_ATTR, sceneIcon, sceneOff } from "./lib/sceneIcons.ts"
+import { FALLBACK_ICON_ATTR, sceneFavicon, sceneOff } from "./lib/sceneIcons.ts"
 import { getInitialInjectedLogo } from "./lib/siteLogo.ts"
 
 getInitialInjectedLogo()
@@ -30,7 +30,7 @@ getInitialInjectedLogo()
 
     // The page arrives with the koi icon; a remembered scene has its own from the start.
     const icon = document.querySelector(`link[${FALLBACK_ICON_ATTR}="1"]`)
-    if (icon) icon.setAttribute("href", sceneIcon(off ? "off" : scene))
+    if (icon) icon.setAttribute("href", sceneFavicon(off ? "off" : scene))
   } catch {
     // ignore restricted storage
   }

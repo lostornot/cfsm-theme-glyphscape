@@ -1,8 +1,9 @@
 import path from 'node:path'
+import fs from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { FALLBACK_ICON_ATTR, KOI_ICON } from './src/lib/sceneIcons'
+import { FALLBACK_ICON_ATTR, FAVICON_FILES } from './src/lib/sceneIcons'
 
 const devProxyTarget = process.env.VITE_DEV_PROXY_TARGET || 'https://localhost:8787'
 
@@ -14,8 +15,21 @@ const devProxyTarget = process.env.VITE_DEV_PROXY_TARGET || 'https://localhost:8
  */
 const defaultIcon = (): Plugin => ({
   name: 'glyphscape-default-icon',
+  generateBundle() {
+    for (const [scene, href] of Object.entries(FAVICON_FILES)) {
+      this.emitFile({ type: 'asset', fileName: href.slice(1), source: fs.readFileSync(path.resolve(__dirname, 'src/assets/favicon', `${scene}.png`)) })
+    }
+  },
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const entry = Object.entries(FAVICON_FILES).find(([, href]) => req.url?.split('?')[0] === href)
+      if (!entry) return next()
+      res.setHeader('Content-Type', 'image/png')
+      res.end(fs.readFileSync(path.resolve(__dirname, 'src/assets/favicon', `${entry[0]}.png`)))
+    })
+  },
   transformIndexHtml: () => [
-    { tag: 'link', attrs: { rel: 'icon', href: KOI_ICON, [FALLBACK_ICON_ATTR]: '1' }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'icon', href: FAVICON_FILES.koi, type: 'image/png', sizes: '32x32', [FALLBACK_ICON_ATTR]: '1' }, injectTo: 'head' },
   ],
 })
 

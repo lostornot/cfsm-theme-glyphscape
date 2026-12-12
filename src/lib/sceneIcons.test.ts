@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest"
-import { DEFAULT_ICON, FALLBACK_ICON_ATTR, KOI_ICON, sceneIcon, sceneOff, WRAITH_ICON } from "./sceneIcons"
-import { getInitialInjectedLogo, resetInitialInjectedLogoCache } from "./siteLogo"
+import { DEFAULT_ICON, FALLBACK_ICON_ATTR, KOI_ICON, FAVICON_FILES, sceneFavicon, sceneIcon, sceneOff, WRAITH_ICON } from "./sceneIcons"
+import { getInitialInjectedLogo, resetInitialInjectedLogoCache, syncDocumentFavicon } from "./siteLogo"
 
 // The hub's injectFavicon (CF-Server-Monitor src/handlers/frontend.js, as of dd785ea), as it swaps the
 // admin's favicon into a theme's page: every `<link …>` whose rel is icon becomes its own.
@@ -25,7 +25,7 @@ function hubInjectFavicon(html: string, favicon: string): string {
 // The tag as Vite writes it into index.html (it escapes ' as &#39;).
 const pageHead = () =>
   `<head><meta charset="UTF-8" /><title>CF Server Monitor</title>` +
-  `<link rel="icon" href="${KOI_ICON.replace(/'/g, "&#39;")}" ${FALLBACK_ICON_ATTR}="1">\n</head>`
+  `<link rel="icon" href="${FAVICON_FILES.koi}" type="image/png" sizes="32x32" ${FALLBACK_ICON_ATTR}="1">\n</head>`
 
 const load = (head: string) => {
   document.head.innerHTML = head.replace(/^<head>|<\/head>$/g, "")
@@ -50,9 +50,22 @@ describe("scene icons", () => {
   it("leave the page's own icon as the theme's when the admin set no favicon", () => {
     load(pageHead())
     const link = document.head.querySelector('link[rel="icon"]')
-    expect(link?.getAttribute("href")).toBe(KOI_ICON)
+    expect(link?.getAttribute("href")).toBe(FAVICON_FILES.koi)
     expect(link?.getAttribute(FALLBACK_ICON_ATTR)).toBe("1")
     expect(getInitialInjectedLogo()).toBeNull()
+  })
+
+  it("changes raster icons without mistaking them for custom logos", () => {
+    load(pageHead())
+    expect([sceneFavicon("pond"), sceneFavicon("wraith"), sceneFavicon("off")]).toEqual(Object.values(FAVICON_FILES))
+    syncDocumentFavicon(sceneFavicon("wraith"), false)
+    const link = document.head.querySelector('link[rel="icon"]')
+    expect(link?.getAttribute("href")).toBe(FAVICON_FILES.wraith)
+    expect(link?.getAttribute("type")).toBe("image/png")
+    syncDocumentFavicon("https://cdn.example.com/logo.ico", true)
+    expect(link?.getAttribute("type")).toBeNull()
+    expect(link?.getAttribute("sizes")).toBeNull()
+    expect(link?.getAttribute(FALLBACK_ICON_ATTR)).toBeNull()
   })
 
   it("give way whole to the favicon the hub writes over them", () => {
