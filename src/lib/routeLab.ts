@@ -14,6 +14,7 @@ export function routeAttribute(r: LabRoute): string | undefined {
   if (found.includes("AS10099")) return found.includes("4837") ? "4837" : "AS10099"
   return found.find(x => x === "4837" || x === "163")
 }
+export const isOptimizedRoute = (label: string | undefined) => ["CMIN2", "9929", "CN2", "CTG", "AS10099"].includes(label || "")
 export function routeCell(routes: LabRoute[], family: number, isp: string, direction: "in" | "out") {
   const sorted = routes.filter(r => r.family === family && r.isp === isp && r.direction === direction)
     .sort((a,b) => Date.parse(b.at) - Date.parse(a.at))
@@ -21,6 +22,6 @@ export function routeCell(routes: LabRoute[], family: number, isp: string, direc
   const known = latest.map(r => ({ r, label: r.observed === undefined ? routeAttribute(r) : (r.observed ?? r.confirmed ?? undefined) })).filter(x => x.label !== undefined)
   const primary = known[0]
   const conflict = new Set(known.map(x => x.label)).size > 1
-  return { label: primary?.label, conflict, stale: primary ? Date.now() - Date.parse(primary.r.lastValidAt || primary.r.at) > 86400000 : false,
+  return { label: primary?.label, conflict, stale: primary ? Date.now() - Date.parse(primary.r.lastValidAt || primary.r.at) > 13 * 3600000 : false,
     partial: primary ? !primary.r.reached : false, observations: latest, selected: primary?.r }
 }

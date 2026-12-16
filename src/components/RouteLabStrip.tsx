@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import type { Node } from "@/lib/api"
 
-import { routeCell, routeAttribute, type LabRoute } from "@/lib/routeLab"
+import { routeCell, routeAttribute, isOptimizedRoute, type LabRoute } from "@/lib/routeLab"
 type Summary = Record<string, LabRoute[]>
 const cityNames: Record<string, string> = { bj: "BJ", sh: "SH", gd: "GZ" }
 const ispNames: Record<string, string> = { cm: "CM", cu: "CU", ct: "CT" }
@@ -61,10 +61,11 @@ export function RouteLabStrip({ node, full = false }: { node: Node; full?: boole
                 r.route.join(" → "),
                 r.status && !["ok", "unclassified"].includes(r.status) ? "Latest measurement unavailable" : r.reached ? "Target reached" : "Target not confirmed"
               ].filter(Boolean).join("\n")).join("\n\n")
+              const uncertain = cell.stale || cell.conflict || (cell.selected?.observed === null)
               const warning = cell.conflict ? "Different cities have different route attributes" : ""
-              const title = [warning, cell.stale ? "Snapshot older than 24h" : "", tip].filter(Boolean).join("\n") || "No route measurement"
+              const title = [warning, cell.stale ? "Snapshot older than 13h" : "", cell.selected?.observed === null ? "Latest check unavailable" : cell.selected?.observed !== cell.selected?.confirmed ? "Awaiting confirmation" : "", tip].filter(Boolean).join("\n") || "No route measurement"
               return <span key={direction} title={title} data-tip={title} className="flex min-w-0 justify-center">
-                {cell.label ? <span className={`inline-flex min-h-[18px] w-full max-w-[56px] items-center justify-center rounded-[4px] border px-0.5 leading-none whitespace-nowrap ${cell.stale || cell.conflict ? "border-dashed border-border text-muted-foreground" : "border-border text-foreground"}`}>{cell.label}{cell.conflict ? "*" : ""}</span> : <span className="text-muted-foreground leading-[18px]">—</span>}
+                {cell.label ? <span className={`inline-flex min-h-[18px] w-full max-w-[56px] items-center justify-center rounded-[4px] border px-0.5 py-0.5 leading-none whitespace-nowrap ${uncertain ? "border-dashed border-border opacity-65 text-muted-foreground" : isOptimizedRoute(cell.label) ? "border-[color:var(--online)] text-online" : "border-border text-foreground"}`}>{cell.label}{uncertain ? "*" : ""}</span> : <span className="text-muted-foreground leading-[18px]">—</span>}
               </span>
             })}
           </div>)
