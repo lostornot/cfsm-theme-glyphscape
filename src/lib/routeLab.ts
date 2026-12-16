@@ -1,17 +1,18 @@
 export type LabRoute = { family: number; city: string; isp: string; direction: "in" | "out"; route: string[]; reached: boolean; at: string; rtt: number | null; job: string; observed?: string | null; observedAt?: string; confirmed?: string | null; confirmedAt?: string | null; lastValidAt?: string | null; status?: string }
-const labels: Record<string, [RegExp, string][]> = {
-  cm: [[/^(CMIN2|AS58807)$/i, "CMIN2"], [/^(CMI|AS58453)$/i, "CMI"]],
-  cu: [[/^(?:\u8054\u901a)?9929$|^AS9929$/i, "9929"], [/^(?:\u8054\u901a)?4837$|^AS4837$/i, "4837"], [/^AS10099$|^\u8054\u901a\u56fd\u9645$/, "AS10099"]],
-  ct: [[/^CN2$|^AS4809$/i, "CN2"], [/^CTG$|^AS23764$/i, "CTG"], [/^(?:\u7535\u4fe1)?163$|^AS4134$/i, "163"]],
-}
+const labels: [RegExp, string][] = [
+  [/^(CMIN2|AS58807)$/i, "CMIN2"], [/^(CMI|AS58453)$/i, "CMI"],
+  [/^(?:\u8054\u901a)?9929$|^AS9929$/i, "9929"],
+  [/^CN2$|^AS4809$/i, "CN2"], [/^CTG$|^AS23764$/i, "CTG"],
+  [/^AS10099$|^\u8054\u901a\u56fd\u9645$/, "AS10099"],
+  [/^(?:\u8054\u901a)?4837$|^AS4837$/i, "4837"], [/^(?:\u7535\u4fe1)?163$|^AS4134$/i, "163"],
+]
 export function routeAttribute(r: LabRoute): string | undefined {
-  const hops = r.route.flatMap(x => x.split(/\s*\/\s*/)).map(x => x.trim())
-  // Prefer explicitly observed international backbone over domestic access AS.
-  // Do not infer GIA, or an international route from the probe's carrier alone.
-  for (const [pattern, label] of labels[r.isp] || []) {
-    if (hops.some(x => pattern.test(x))) return label
-  }
-  return undefined
+  const hops = (r.direction === "in" ? [...r.route].reverse() : r.route).map(x => x.split(/\s*\/\s*/).map(t => t.trim()))
+  const found = hops.flatMap(h => labels.filter(([p]) => h.some(x => p.test(x))).map(([,v]) => v))
+  const strong = found.find(x => ["CMIN2","CMI","9929","CN2","CTG"].includes(x))
+  if (strong) return strong
+  if (found.includes("AS10099")) return found.includes("4837") ? "4837" : "AS10099"
+  return found.find(x => x === "4837" || x === "163")
 }
 export function routeCell(routes: LabRoute[], family: number, isp: string, direction: "in" | "out") {
   const sorted = routes.filter(r => r.family === family && r.isp === isp && r.direction === direction)
