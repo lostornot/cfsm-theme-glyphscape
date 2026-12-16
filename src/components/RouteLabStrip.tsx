@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import type { Node } from "@/lib/api"
 
-type Route = { family: number; city: string; isp: string; direction: "in" | "out"; route: string[]; reached: boolean; at: string; rtt: number | null; job: string }
-type Summary = Record<string, Route[]>
+import { routeCell, routeAttribute, type LabRoute } from "@/lib/routeLab"
+type Summary = Record<string, LabRoute[]>
 const cityNames: Record<string, string> = { bj: "BJ", sh: "SH", gd: "GZ" }
 const ispNames: Record<string, string> = { cm: "CM", cu: "CU", ct: "CT" }
 let cache: Summary | undefined
@@ -40,26 +40,29 @@ export function RouteLabStrip({ node, full = false }: { node: Node; full?: boole
   if (typeof window === "undefined" || window.location.hostname !== "status.offmap.uk") return null
   const routes = data?.[node.name.trim().toLowerCase()]
   if (!Array.isArray(routes) || !routes.length) return null
-  const sorted = [...routes].sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-  const shown = full ? sorted : sorted.slice(0, 3)
+  const families = ([4, 6] as const).filter(f => (f === 4 ? node.ipv4Ok : node.ipv6Ok) || routes.some(r => r.family === f))
+  if (!families.length) return null
   return (
-    <div className="mt-2.5 min-w-0 space-y-1.5 text-[11px]" aria-label="Route Lab">
-      <div className="flex items-center justify-between gap-2 text-muted-foreground">
-        <a href="https://route.offmap.uk/" target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="hover:underline">Route Lab ↗</a>
-        <span title={new Date(sorted[0].at).toLocaleString()}>{routes.length} routes · {new Date(sorted[0].at).toLocaleDateString()}</span>
+    <div className="mt-2.5 min-w-0 text-[10px] tnum" aria-label="Route Lab">
+      <div className="grid items-center gap-y-1" style={{ gridTemplateColumns: `minmax(24px, .55fr) repeat(${families.length}, minmax(0, 2fr))`, columnGap: "12px" }}>
+        <span />
+        {families.map(f => <div key={f} className="grid grid-cols-2 gap-1 text-center text-muted-foreground whitespace-nowrap"><span>v{f} IN</span><span>v{f} OUT</span></div>)}
+        {(["cm", "cu", "ct"] as const).flatMap(isp => [
+          <span key={isp} className="font-medium text-muted-foreground">{ispNames[isp]}</span>,
+          ...families.map(f => <div key={isp + f} className="grid grid-cols-2 gap-1">
+            {(["in", "out"] as const).map(direction => {
+              const cell = routeCell(routes, f, isp, direction)
+              const tip = cell.observations.map(r => [cityNames[r.city] || r.city, routeAttribute(r) || "Unclassified", r.route.join(" → "), new Date(r.at).toLocaleString(), r.reached ? "Target reached" : "Target not confirmed"].join(" · ")).join("\n")
+              const warning = cell.conflict ? "Different cities have different route attributes" : ""
+              const title = [warning, cell.stale ? "Snapshot older than 24h" : "", tip].filter(Boolean).join("\n") || "No route measurement"
+              return <span key={direction} title={title} data-tip={title} className="flex min-w-0 justify-center">
+                {cell.label ? <span className={`inline-flex min-h-[18px] w-full max-w-[56px] items-center justify-center rounded-[4px] border px-0.5 leading-none whitespace-nowrap ${cell.stale || cell.partial || cell.conflict ? "border-dashed border-border text-muted-foreground" : "border-border text-foreground"}`}>{cell.label}{cell.conflict ? "*" : ""}</span> : <span className="text-muted-foreground leading-[18px]">—</span>}
+              </span>
+            })}
+          </div>)
+        ])}
       </div>
-      {shown.map(r => {
-        const stale = Date.now() - Date.parse(r.at) > 24 * 3600000
-        const label = [cityNames[r.city] || r.city, ispNames[r.isp] || r.isp, "v" + r.family, r.direction === "in" ? "IN" : "OUT"].join(" ")
-        const route = r.route.join(" → ")
-        const tip = [label, route, new Date(r.at).toLocaleString(), r.reached ? "Target reached" : "Target not confirmed", stale ? "Snapshot older than 24h" : ""].filter(Boolean).join("\n")
-        return <div key={[r.family,r.city,r.isp,r.direction].join(":")} title={tip} data-tip={tip} className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 text-muted-foreground">{label}</span>
-          <span className={full ? "min-w-0 break-words ml-auto text-right" : "min-w-0 truncate ml-auto text-right"}>{route}</span>
-          <span className="shrink-0 text-muted-foreground tnum">{r.rtt == null ? (r.reached ? "—" : "Partial") : r.rtt.toFixed(0) + "ms"}{stale ? "*" : ""}</span>
-        </div>
-      })}
-      {!full && routes.length > shown.length && <div className="text-muted-foreground text-right">All {routes.length} in details</div>}
+      {full && <div className="mt-2 text-right"><a href="https://route.offmap.uk/" target="_blank" rel="noreferrer" className="text-muted-foreground hover:underline" onClick={e => e.stopPropagation()}>Route Lab ↗</a></div>}
     </div>
   )
 }
