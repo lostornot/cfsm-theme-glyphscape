@@ -52,11 +52,19 @@ export function RouteLabStrip({ node, full = false }: { node: Node; full?: boole
           ...families.map(f => <div key={isp + f} className="grid grid-cols-2 gap-1">
             {(["in", "out"] as const).map(direction => {
               const cell = routeCell(routes, f, isp, direction)
-              const tip = cell.observations.map(r => [cityNames[r.city] || r.city, routeAttribute(r) || "Unclassified", r.route.join(" → "), new Date(r.at).toLocaleString(), r.reached ? "Target reached" : "Target not confirmed"].join(" · ")).join("\n")
+              const tip = cell.observations.map(r => [
+                `${cityNames[r.city] || r.city} · ${ispNames[r.isp]} · IPv${r.family} ${r.direction.toUpperCase()}`,
+                "Observed: " + (r.observed === undefined ? routeAttribute(r) || "—" : r.observed ?? r.status ?? "—"),
+                "Confirmed: " + (r.confirmed ?? "—"),
+                "Observed at: " + new Date(r.observedAt || r.at).toLocaleString(),
+                "Confirmed at: " + (r.confirmedAt ? new Date(r.confirmedAt).toLocaleString() : "—"),
+                r.route.join(" → "),
+                r.status && !["ok", "unclassified"].includes(r.status) ? "Latest measurement unavailable" : r.reached ? "Target reached" : "Target not confirmed"
+              ].filter(Boolean).join("\n")).join("\n\n")
               const warning = cell.conflict ? "Different cities have different route attributes" : ""
               const title = [warning, cell.stale ? "Snapshot older than 24h" : "", tip].filter(Boolean).join("\n") || "No route measurement"
               return <span key={direction} title={title} data-tip={title} className="flex min-w-0 justify-center">
-                {cell.label ? <span className={`inline-flex min-h-[18px] w-full max-w-[56px] items-center justify-center rounded-[4px] border px-0.5 leading-none whitespace-nowrap ${cell.stale || cell.partial || cell.conflict ? "border-dashed border-border text-muted-foreground" : "border-border text-foreground"}`}>{cell.label}{cell.conflict ? "*" : ""}</span> : <span className="text-muted-foreground leading-[18px]">—</span>}
+                {cell.label ? <span className={`inline-flex min-h-[18px] w-full max-w-[56px] items-center justify-center rounded-[4px] border px-0.5 leading-none whitespace-nowrap ${cell.stale || cell.conflict ? "border-dashed border-border text-muted-foreground" : "border-border text-foreground"}`}>{cell.label}{cell.conflict ? "*" : ""}</span> : <span className="text-muted-foreground leading-[18px]">—</span>}
               </span>
             })}
           </div>)
