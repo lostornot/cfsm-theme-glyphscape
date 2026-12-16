@@ -38,7 +38,8 @@ const ALLOWED_ENDPOINTS = new Set([
   '/api/server',
   '/api/history/all',
   '/api/ws',
-  '/api/theme_options'
+  '/api/theme_options',
+  '/api/route-lab/summary' // Private read-only Offmap route snapshot, no polling
 ])
 
 const FORBIDDEN_PATTERNS = ['/admin/api', '/updateDatabase', '/clearHistory', '/api/rpc2', 'save_settings', '/api/me', '/api/nodes', '/api/themes/']

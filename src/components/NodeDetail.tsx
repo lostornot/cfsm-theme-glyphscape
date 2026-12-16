@@ -14,6 +14,7 @@ import { mapHistoryToGlyphscape, ONLINE_THRESHOLD_MS, type MappedHistory } from 
 import { addSample, isLiveRange, liveSample, withLive, type LiveHistory, type LiveSample } from "@/lib/liveHistory"
 import { PingConfig, PingSummaryLines, buildNodeProbeLines } from "@/components/CardPing"
 import { RouteBadge, RouteStrip } from "@/components/RouteBadge"
+import { RouteLabStrip } from "@/components/RouteLabStrip"
 import { UnlockTable } from "@/components/UnlockBadges"
 import { convert, remaining, type Rates } from "@/lib/cost"
 import {
@@ -525,6 +526,7 @@ export function NodeDetail({
               value={node.routes.length > 0 ? <RouteStrip routes={node.routes} className="justify-end" /> : null}
             />
           )}
+          <RouteLabStrip node={node} full />
         </Facts>
         <div className="min-w-0 space-y-6">
           <Facts title={t("流量")}>

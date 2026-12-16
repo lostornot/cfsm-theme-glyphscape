@@ -9,6 +9,7 @@ import { Meter } from "@/components/Meter"
 import { TrafficResetCompact } from "@/components/TrafficResetCompact"
 import { NodeLink } from "@/components/NodeLink"
 import { MetaLegalStrip } from "@/components/MetaLegalStrip"
+import { RouteLabStrip } from "@/components/RouteLabStrip"
 import { UnlockStrip } from "@/components/UnlockBadges"
 import { TRAFFIC_WARN } from "@/lib/filter"
 import type { Node } from "@/lib/api"
@@ -366,6 +367,7 @@ export const NodeCard = memo(function NodeCard({ node, price, remarks, rates, pr
             </span>
           </div>
           <MetaLegalStrip raw={node.cfsmServer.meta_legal} apiBase={node.apiBase} />
+          <RouteLabStrip node={node} />
           {node.unlock && <UnlockStrip info={node.unlock} className="mt-2.5" />}
           <CardPing node={node} onOpen={onOpen} />
           </div>
