@@ -1,4 +1,4 @@
-export type LabRoute = { family: number; city: string; isp: string; direction: "in" | "out"; route: string[]; reached: boolean; at: string; rtt: number | null; job: string; observed?: string | null; observedAt?: string; confirmed?: string | null; confirmedAt?: string | null; lastValidAt?: string | null; status?: string }
+export type LabRoute = { family: number; city: string; isp: string; direction: "in" | "out"; route: string[]; reached: boolean; at: string; rtt: number | null; job: string; provider?: string; observed?: string | null; observedAt?: string; confirmed?: string | null; confirmedAt?: string | null; lastValidAt?: string | null; status?: string }
 const labels: [RegExp, string][] = [
   [/^(CMIN2|AS58807)$/i, "CMIN2"], [/^(CMI|AS58453)$/i, "CMI"],
   [/^(?:\u8054\u901a)?9929$|^AS9929$/i, "9929"],

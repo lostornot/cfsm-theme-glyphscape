@@ -54,6 +54,7 @@ export function RouteLabStrip({ node, full = false }: { node: Node; full?: boole
               const cell = routeCell(routes, f, isp, direction)
               const tip = cell.observations.map(r => [
                 `${cityNames[r.city] || r.city} · ${ispNames[r.isp]} · IPv${r.family} ${r.direction.toUpperCase()}`,
+                "Source: " + (r.provider === "ripe-atlas" ? "RIPE Atlas" : r.provider === "findping" || r.direction === "out" ? "FindPing" : "Globalping"),
                 "Observed: " + (r.observed === undefined ? routeAttribute(r) || "—" : r.observed ?? r.status ?? "—"),
                 "Confirmed: " + (r.confirmed ?? "—"),
                 "Observed at: " + new Date(r.observedAt || r.at).toLocaleString(),
