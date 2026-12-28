@@ -18,7 +18,6 @@ const en: Record<string, string> = {
   "本期已用 / 额度": "Cycle / quota",
   "重置": "Reset",
   "本期": "Cycle",
-  "* 记录不全　— 暂无数据": "* Partial　— No data",
   // Units and short forms
   "1 年": "1 year",
   "{n} 分钟": "{n} min",

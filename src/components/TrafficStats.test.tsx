@@ -33,6 +33,7 @@ test("daily transfer loads on demand, keeps hidden nodes out and switches day an
     await act(async()=>Array.from(el.querySelectorAll("button")).find(b=>b.textContent==="b")!.click())
     expect(el.querySelector("strong")?.textContent).toBe("—")
     expect(el.querySelectorAll("tbody tr")).toHaveLength(30)
+    expect(el.textContent).not.toContain("*")
     expect(fetch).toHaveBeenCalledTimes(1)
   } finally {
     await act(async()=>root.unmount())

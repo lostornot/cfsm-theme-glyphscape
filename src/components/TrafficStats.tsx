@@ -126,7 +126,7 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
         </div>
         <div className="my-4 grid items-center gap-3 md:grid-cols-[1fr_2fr]">
           <div>
-            <div className="text-xs text-muted-foreground">{mode==="running" && short(dates[0])+" – "}{day.date} · UTC+8 {day.partial && t("· 记录不完整")}</div>
+            <div className="text-xs text-muted-foreground">{mode==="running" && short(dates[0])+" – "}{day.date} · UTC+8 {day.partial && !(mode==="running" && detail) && t("· 记录不完整")}</div>
             <div className="tnum my-1 text-2xl font-medium">{day.count?bytes(day.usage,2):"—"}</div>
             {mode==="cycle" && <p className="text-xs text-muted-foreground">{t("按套餐重置日重新计数")}</p>}
             {mode==="running" && detail && <div className="mt-1 text-xs text-muted-foreground">{t("已记录 {n} 天",{n:detail[index].days})}</div>}
@@ -154,7 +154,7 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
             {preview!==null && <span role="tooltip"
               className="tnum pointer-events-none absolute bottom-full z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-sm"
               style={{left:"clamp(5rem, "+(100*(index+.5)/series.length)+"%, 100% - 5rem)"}}>
-              {short(day.date)} · {day.count?bytes(day.usage,2)+(day.partial?"*":""):"—"}
+              {short(day.date)} · {day.count?bytes(day.usage,2):"—"}
             </span>}
             {series.map((d,i)=><button key={d.date} type="button" aria-pressed={index===i} data-date={d.date} aria-label={d.date+" · "+(d.count?bytes(d.usage,2):"—")} onClick={()=>{endPreview();setIndex(i)}}
               className={cn("min-w-0 flex-1 rounded-md py-2 text-center text-[11px] hover:bg-secondary",index===i?"bg-secondary font-semibold ring-1 ring-inset ring-foreground/20":"text-muted-foreground")}>
@@ -176,7 +176,7 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
           const reset=limit?nextTrafficReset(n.traffic_reset_day):null
           return <div key={n.id} className={cn(grid,"tnum border-t py-2.5 text-right text-xs lg:text-sm")}>
             <button type="button" className="flex min-w-0 items-center gap-1.5 text-left font-medium hover:underline" title={n.name} onClick={()=>{setFocus(selected?"":n.id);if(selected && view==="cycle")setView("daily")}}><Flag code={n.country} apiBase={n.apiBase}/><span className="truncate">{n.name}</span></button>
-            <strong className="font-semibold">{p?bytes(total(p),2)+(p.partial?"*":""):"—"}</strong>
+            <strong className="font-semibold">{p?bytes(total(p),2):"—"}</strong>
             <span className="max-md:col-span-2 max-md:text-left">
               <span className="md:hidden">{t("本期")+" "}</span>{limit?pair(used,limit):bytes(used)}
             </span>
@@ -193,12 +193,11 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
             </tr></thead>
             <tbody>{detail.map((row,i)=><tr key={dates[i]} className={cn("cursor-pointer border-t hover:bg-secondary",index===i && "bg-secondary")} onClick={()=>setIndex(i)}>
               <td className="py-2 text-left"><button type="button">{short(dates[i])}</button></td>
-              {[row.daily,row.running].map((p,j)=><td key={j}>{p?bytes(total(p),2)+(p.partial?"*":""):"—"}</td>)}
+              {[row.daily,row.running].map((p,j)=><td key={j}>{p?bytes(total(p),2):"—"}</td>)}
               <td>{row.cycle==null?"—":bytes(row.cycle,2)}</td>
             </tr>).reverse()}</tbody>
           </table>
         </div>}
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("* 记录不全　— 暂无数据")}</p>
       </>}
     </section>}
   </>
