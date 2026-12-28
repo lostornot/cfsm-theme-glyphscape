@@ -8,7 +8,6 @@ const en: Record<string, string> = {
   "按套餐重置日重新计数": "Restarts on the plan reset date",
   "已记录 {n} 天": "{n} days recorded",
   "日期": "Date",
-  "区间累计从所选范围首日加到选中日期，跨账期不清零。": "Running totals add recorded days from the start of the range through the selected date, across billing resets.",
   "流量统计": "Daily traffic",
   "全部可见节点": "All shown",
   "刷新": "Refresh",
@@ -19,7 +18,7 @@ const en: Record<string, string> = {
   "本期已用 / 额度": "Cycle / quota",
   "重置": "Reset",
   "本期": "Cycle",
-  "每日合计为下载加上传，账期用量按各节点的计费方式计算。* 记录不完整，— 暂无数据。": "Daily totals combine both directions. Cycle usage follows each node’s billing mode. * Partial day · — No data",
+  "* 记录不全　— 暂无数据": "* Partial　— No data",
   // Units and short forms
   "1 年": "1 year",
   "{n} 分钟": "{n} min",

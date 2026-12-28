@@ -198,7 +198,7 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
             </tr>).reverse()}</tbody>
           </table>
         </div>}
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("区间累计从所选范围首日加到选中日期，跨账期不清零。")} {t("每日合计为下载加上传，账期用量按各节点的计费方式计算。* 记录不完整，— 暂无数据。")}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("* 记录不全　— 暂无数据")}</p>
       </>}
     </section>}
   </>
