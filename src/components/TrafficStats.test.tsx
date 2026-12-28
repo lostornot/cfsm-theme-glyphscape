@@ -10,7 +10,7 @@ test("daily transfer loads on demand, keeps hidden nodes out and switches day an
   const { TrafficStats } = await import("./TrafficStats")
   const unit=1024**3
   const p={up:unit,down:2*unit,partial:false}
-  const fixture={asOf:Date.now(),dates:Array.from({length:7},(_,i)=> "2026-12-2"+i),values:{a:[null,null,null,null,null,p,p],b:[null,null,null,null,null,null,p]}}
+  const fixture={asOf:Date.now(),dates:Array.from({length:30},(_,i)=> "2026-12-"+String(i+1).padStart(2,"0")),values:{a:[...Array(28).fill(null),p,p],b:[...Array(29).fill(null),p]}}
   vi.stubGlobal("fetch",vi.fn(async()=>new Response(JSON.stringify(fixture),{headers:{"content-type":"application/json"}})))
   const el=document.createElement("div")
   const root=createRoot(el)
@@ -21,13 +21,27 @@ test("daily transfer loads on demand, keeps hidden nodes out and switches day an
     await act(async()=>el.querySelector("button")!.click())
     expect(el.textContent).toContain("6.00 GB")
     expect(el.textContent).not.toContain("hidden")
-    await act(async()=>el.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")[5].click())
+    await act(async()=>el.querySelectorAll<HTMLButtonElement>("button[data-date]")[28].click())
     expect(el.textContent).toContain("3.00 GB")
     await act(async()=>Array.from(el.querySelectorAll("button")).find(b=>b.textContent==="b")!.click())
     expect(el.querySelector("strong")?.textContent).toBe("—")
+    expect(el.querySelectorAll("tbody tr")).toHaveLength(30)
+    await act(async()=>el.querySelector<HTMLButtonElement>("button[aria-pressed]")!.click())
+    expect(el.querySelectorAll("tbody tr")).toHaveLength(7)
     expect(fetch).toHaveBeenCalledTimes(1)
   } finally {
     await act(async()=>root.unmount())
     vi.unstubAllGlobals()
   }
+})
+
+test("range totals survive billing resets and flag gaps without inventing usage",async()=>{
+ const {history}=await import("./TrafficStats")
+ const rows=history([{down:6,up:4,partial:false,cycle:{rx:8,tx:14}},null,
+  {down:2,up:1,partial:false,cycle:{rx:2,tx:1}}],{traffic_mode:"up",month_used:999} as Node)
+ expect(rows[0].cycle).toBe(14)
+ expect(rows[1].running).toBeNull()
+ expect(rows[2].running).toEqual({down:8,up:5,partial:true})
+ expect(rows[2].cycle).toBe(1)
+ expect(rows[2].days).toBe(2)
 })

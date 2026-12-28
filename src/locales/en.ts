@@ -1,6 +1,13 @@
 // English. Keys are the Simplified Chinese source text (see src/lib/i18n.ts);
 // `a||b` is singular||plural, chosen by `{n}`.
 const en: Record<string, string> = {
+  "每日": "Daily",
+  "区间累计": "Running total",
+  "账期已用": "Cycle used",
+  "按套餐重置日重新计数": "Restarts on the plan reset date",
+  "已记录 {n} 天": "{n} days recorded",
+  "日期": "Date",
+  "区间累计从所选范围首日加到选中日期，跨账期不清零。": "Running totals add recorded days from the start of the range through the selected date, across billing resets.",
   "流量统计": "Daily traffic",
   "全部可见节点": "All shown",
   "刷新": "Refresh",

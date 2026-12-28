@@ -1,6 +1,13 @@
 // 繁體中文. Keys are the Simplified Chinese source text (see src/lib/i18n.ts).
 // Terms follow the CF-Server-Monitor admin panel's zh-TW locale (即時, 逾時, 記憶體, 磁碟…).
 const zhTW: Record<string, string> = {
+  "每日": "每日",
+  "区间累计": "區間累計",
+  "账期已用": "帳期已用",
+  "按套餐重置日重新计数": "依套餐重置日重新計數",
+  "已记录 {n} 天": "已記錄 {n} 天",
+  "日期": "日期",
+  "区间累计从所选范围首日加到选中日期，跨账期不清零。": "區間累計從所選範圍首日加到選中日期，跨帳期不清零。",
   "流量统计": "流量統計",
   "全部可见节点": "全部可見節點",
   "刷新": "重新整理",
