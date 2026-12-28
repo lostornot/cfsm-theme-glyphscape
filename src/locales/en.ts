@@ -1,6 +1,19 @@
 // English. Keys are the Simplified Chinese source text (see src/lib/i18n.ts);
 // `a||b` is singular||plural, chosen by `{n}`.
 const en: Record<string, string> = {
+  "流量统计": "Daily traffic",
+  "全部可见节点": "All shown",
+  "刷新": "Refresh",
+  "流量读取失败，请点击刷新重试。": "Could not refresh traffic. Retry above.",
+  "· 记录不完整": "· Partial",
+  "下载": "Download",
+  "上传": "Upload",
+  "今天": "Today",
+  "当日合计": "Day total",
+  "本期已用 / 额度": "Cycle / quota",
+  "重置": "Reset",
+  "本期": "Cycle",
+  "每日合计为下载加上传，账期用量按各节点的计费方式计算。* 记录不完整，— 暂无数据。": "Daily totals combine both directions. Cycle usage follows each node’s billing mode. * Partial day · — No data",
   // Units and short forms
   "1 年": "1 year",
   "{n} 分钟": "{n} min",

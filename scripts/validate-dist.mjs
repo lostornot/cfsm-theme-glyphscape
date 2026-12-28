@@ -39,6 +39,7 @@ const ALLOWED_ENDPOINTS = new Set([
   '/api/history/all',
   '/api/ws',
   '/api/theme_options',
+  '/api/traffic/daily',
   '/api/route-lab/summary' // Private read-only Offmap route snapshot, no polling
 ])
 

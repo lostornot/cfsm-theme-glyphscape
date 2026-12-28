@@ -1,3 +1,4 @@
+import { TrafficStats } from "@/components/TrafficStats"
 import { useContext, useSyncExternalStore } from "react"
 
 import { PingConfig, type OpenNode } from "@/components/CardPing"
@@ -124,6 +125,7 @@ export function NodeList({ nodes, groups, ungrouped, group, shown, counts, filte
             })}
           </div>
         )}
+        <TrafficStats nodes={shown} />
         {toolbar && nodes.length > 1 && (
           <Toolbar
             query={filters.query}
