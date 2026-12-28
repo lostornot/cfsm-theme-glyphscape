@@ -1,6 +1,7 @@
 // English. Keys are the Simplified Chinese source text (see src/lib/i18n.ts);
 // `a||b` is singular||plural, chosen by `{n}`.
 const en: Record<string, string> = {
+  "近 30 天": "Last 30 days",
   "每日": "Daily",
   "区间累计": "Running total",
   "账期已用": "Cycle used",
@@ -13,8 +14,6 @@ const en: Record<string, string> = {
   "刷新": "Refresh",
   "流量读取失败，请点击刷新重试。": "Could not refresh traffic. Retry above.",
   "· 记录不完整": "· Partial",
-  "下载": "Download",
-  "上传": "Upload",
   "今天": "Today",
   "当日合计": "Day total",
   "本期已用 / 额度": "Cycle / quota",
