@@ -148,8 +148,13 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
   const allLabel=t("全部可见节点")+" · "+eligible.length
   return <>
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-      className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-secondary",open && "bg-secondary")}>
-      <ChartColumn size={15}/>{label}<ChevronDown size={14} className={open ? "rotate-180" : ""}/>
+      className={cn(
+        "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-[34px] md:text-xs",
+        open
+          ? "border-foreground/50 bg-secondary text-foreground"
+          : "bg-card text-foreground hover:border-ring",
+      )}>
+      <ChartColumn size={14}/>{label}<ChevronDown size={14} className={cn("text-muted-foreground transition-transform", open && "rotate-180")}/>
     </button>
     {open && <section aria-label={label} className={cn("order-last mt-1 w-full min-w-0 rounded-xl border bg-card p-4 sm:p-5",detail && "traffic-single")}>
       <div className="flex items-center justify-between gap-2">

@@ -72,14 +72,14 @@ export function NodeList({ nodes, groups, ungrouped, group, shown, counts, filte
           </span>
         </h2>
         {showGroups && groups.length > 0 && (
-          <div role="group" aria-label={t("分组")} className="flex max-w-full min-w-0 gap-0.5 overflow-x-auto rounded-lg bg-secondary/70 p-0.5">
+          <div role="group" aria-label={t("分组")} className="flex max-w-full min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-secondary/70 p-0.5">
             {tabs.map(([value, label, count]) => (
               <button
                 key={value === null ? "*" : `=${value}`}
                 aria-pressed={group === value}
                 onClick={() => onFilters({ ...filters, group: value, region: null })}
                 className={cn(
-                  "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors max-sm:h-9",
+                  "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors sm:h-[30px] md:text-xs",
                   group === value ? "bg-card font-medium shadow-xs" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -94,7 +94,7 @@ export function NodeList({ nodes, groups, ungrouped, group, shown, counts, filte
             type="button"
             onClick={() => onFilters({ ...filters, region: null })}
             data-tip={t("清除地区筛选")}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-foreground/50 bg-secondary px-2.5 text-xs text-foreground transition-colors hover:border-foreground/70 max-sm:h-9 max-sm:px-3"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-foreground/50 bg-secondary px-2.5 text-sm text-foreground transition-colors outline-none hover:border-foreground/70 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-[34px] md:text-xs"
           >
             <Flag code={filters.region} apiBase={regionNodeBase} className="h-2.5 w-3.5 rounded-[2px]" />
             {countryName(filters.region)}
@@ -102,7 +102,7 @@ export function NodeList({ nodes, groups, ungrouped, group, shown, counts, filte
           </button>
         )}
         {states.length > 0 && (
-          <div role="group" aria-label={t("状态")} className="flex flex-wrap items-center gap-1.5">
+          <div role="group" aria-label={t("状态")} className="flex flex-wrap items-center gap-2">
             {states.map(([key, label]) => {
               const on = filters.status === key
               return (
@@ -111,10 +111,10 @@ export function NodeList({ nodes, groups, ungrouped, group, shown, counts, filte
                   aria-pressed={on}
                   onClick={() => onFilters({ ...filters, status: on ? null : key })}
                   className={cn(
-                    "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors max-sm:h-9 max-sm:px-3",
+                    "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-[34px] md:text-xs",
                     on
                       ? "border-foreground/50 bg-secondary text-foreground"
-                      : "text-muted-foreground hover:border-ring hover:text-foreground",
+                      : "bg-card text-muted-foreground hover:border-ring hover:text-foreground",
                   )}
                 >
                   <span className={cn("size-1.5 rounded-full", key === "offline" || key === "traffic" ? "bg-hot" : key === "expiring" ? "bg-warn" : "bg-muted-foreground")} />
