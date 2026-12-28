@@ -9,19 +9,16 @@ import { Flag, flagFile, hasFlag } from "./Flag"
 import { cn } from "@/lib/utils"
 
 type Point = { down: number | null; up: number | null; partial: boolean; cycle?: {rx:number;tx:number} | null }
-type Mode = "daily" | "running" | "cycle"
+type Mode = "daily" | "cycle"
 function emoji(code:string) {
   return hasFlag(code) ? String.fromCodePoint(...Array.from(flagFile(code).toUpperCase(), c => c.charCodeAt(0)+127397))+" " : ""
 }
 
 export function history(points:(Point|null)[], node:Node) {
-  let down=0, up=0, days=0, partial=false
   return points.map(p=>{
     const daily=p && p.down!=null && p.up!=null ? {down:p.down,up:p.up,partial:p.partial} : null
-    if (daily) { down+=daily.down; up+=daily.up; days++ }
-    partial ||= !daily || daily.partial
     const cycle=p?.cycle ? monthUsage({...node,month_used:undefined,month_rx:p.cycle.rx,month_tx:p.cycle.tx}) : null
-    return {carried:days?{down,up,partial}:null,daily,running:daily ? {down,up,partial} : null,cycle,days}
+    return {daily,cycle}
   })
 }
 type Daily = { dates: string[]; values: Record<string, (Point | null)[]>; asOf: number }
@@ -78,13 +75,9 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
   const dates = data?.dates ?? []
   const rows = new Map(scope.map(n=>[n.id,history(dates.map((_,i)=>data?.values[n.rawId]?.[i] ?? null),n)]))
   const detail=selected ? rows.get(selected.id) : undefined
-  const point = (n:Node,i:number) => {
-    const row=rows.get(n.id)?.[i]
-    return mode==="running" ? (selected?row?.running:row?.carried) : row?.daily
-  }
+  const point = (n:Node,i:number) => rows.get(n.id)?.[i]?.daily
   const series = dates.map((date,i) => {
-    const missing=mode==="running" && !scope.some(n=>rows.get(n.id)?.[i].daily)
-    const samples = missing?[]:scope.flatMap(n => {
+    const samples = scope.flatMap(n => {
       const p=point(n,i)
       return p?[p]:[]
     })
@@ -94,8 +87,10 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
     return {date, usage, count: samples.length,
       partial: samples.length < scope.length || samples.some(p => p.partial)}
   })
-  const labels = {daily:t("每日"),running:t("区间累计"),cycle:t("账期已用")}
-  const modes:Mode[]=selected?["daily","running","cycle"]:["daily","running"]
+  const recorded = series.filter(d=>d.count>0)
+  const sum = recorded.reduce((acc,d)=>acc+d.usage,0)
+  const labels = {daily:t("每日使用"),cycle:t("累计已用")}
+  const modes:Mode[]=["daily","cycle"]
   const tab=(active:boolean)=>cn("rounded-md px-2 py-1.5 text-xs",active?"bg-card font-medium shadow-sm":"text-muted-foreground hover:text-foreground")
   const short=(date:string)=>date.slice(5).replace("-","/")
   const day = series[index]
@@ -109,7 +104,7 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
     </button>
     {open && <section aria-label={label} className="order-last mt-1 w-full min-w-0 rounded-xl border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <select className="max-w-[66%] truncate bg-card text-sm font-medium" aria-label={t("节点")} value={selected?.id ?? ""} onChange={e => {setFocus(e.target.value);if(!e.target.value && view==="cycle")setView("daily")}}>
+        <select className="max-w-[66%] truncate bg-card text-sm font-medium" aria-label={t("节点")} value={selected?.id ?? ""} onChange={e => {setFocus(e.target.value);setView("daily")}}>
           <option value="">{t("全部可见节点")} · {eligible.length}</option>
           {eligible.map(n=><option key={n.id} value={n.id}>{emoji(n.country)}{n.name}</option>)}
         </select>
@@ -122,14 +117,17 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
       {day && <>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-muted-foreground">{t("近 30 天")}</span>
-          <div className="inline-flex rounded-lg bg-secondary p-0.5">{modes.map(m=><button type="button" key={m} aria-pressed={mode===m} className={tab(mode===m)} onClick={()=>setView(m)}>{labels[m]}</button>)}</div>
+          {selected && <div className="inline-flex rounded-lg bg-secondary p-0.5">{modes.map(m=><button type="button" key={m} aria-pressed={mode===m} className={tab(mode===m)} onClick={()=>setView(m)}>{labels[m]}</button>)}</div>}
         </div>
-        <div className="my-4 grid items-center gap-3 md:grid-cols-[1fr_2fr]">
+        <div className="my-4 grid items-center gap-8 md:gap-3 md:grid-cols-[1fr_2fr]">
           <div>
-            <div className="text-xs text-muted-foreground">{mode==="running" && short(dates[0])+" – "}{day.date} · UTC+8 {day.partial && !(mode==="running" && detail) && t("· 记录不完整")}</div>
+            <div className="text-xs text-muted-foreground">{day.date} · UTC+8 {day.count>0 && day.partial && t("· 记录不完整")}</div>
             <div className="tnum my-1 text-2xl font-medium">{day.count?bytes(day.usage,2):"—"}</div>
-            {mode==="cycle" && <p className="text-xs text-muted-foreground">{t("按套餐重置日重新计数")}</p>}
-            {mode==="running" && detail && <div className="mt-1 text-xs text-muted-foreground">{t("已记录 {n} 天",{n:detail[index].days})}</div>}
+            <div className="tnum mt-1 text-xs text-muted-foreground">
+              {mode==="daily"
+                ? t("已记录 {n} 天 · 合计 {amount}",{n:recorded.length,amount:recorded.length?bytes(sum,2):"—"})
+                : t("最新 {amount} · {n} 个数据点",{amount:recorded.length?bytes(recorded[recorded.length-1].usage,2):"—",n:recorded.length})}
+            </div>
           </div>
           <div className="min-w-0">
           <div className="relative flex touch-pan-y items-end select-none"
@@ -169,13 +167,13 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
         </div>
         <div className={cn(grid,"hidden border-t py-2 text-right text-xs text-muted-foreground md:grid")}>
           <span className="text-left">{t("节点")}</span>
-          <span>{mode==="running"?labels.running:t("当日合计")}</span><span>{t("本期已用 / 额度")}</span><span>{t("剩余")}</span><span>{t("重置")}</span>
+          <span>{t("当日合计")}</span><span>{t("本期已用 / 额度")}</span><span>{t("剩余")}</span><span>{t("重置")}</span>
         </div>
         {scope.map(n=>{
           const p=point(n,index), limit=n.traffic_limit, used=monthUsage(n)
           const reset=limit?nextTrafficReset(n.traffic_reset_day):null
           return <div key={n.id} className={cn(grid,"tnum border-t py-2.5 text-right text-xs lg:text-sm")}>
-            <button type="button" className="flex min-w-0 items-center gap-1.5 text-left font-medium hover:underline" title={n.name} onClick={()=>{setFocus(selected?"":n.id);if(selected && view==="cycle")setView("daily")}}><Flag code={n.country} apiBase={n.apiBase}/><span className="truncate">{n.name}</span></button>
+            <button type="button" className="flex min-w-0 items-center gap-1.5 text-left font-medium hover:underline" title={n.name} onClick={()=>{setFocus(selected?"":n.id);setView("daily")}}><Flag code={n.country} apiBase={n.apiBase}/><span className="truncate">{n.name}</span></button>
             <strong className="font-semibold">{p?bytes(total(p),2):"—"}</strong>
             <span className="max-md:col-span-2 max-md:text-left">
               <span className="md:hidden">{t("本期")+" "}</span>{limit?pair(used,limit):bytes(used)}
@@ -189,12 +187,11 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
         {detail && <div className="mt-2 max-h-72 overflow-auto border-y">
           <table className="tnum w-full text-right text-[11px] sm:text-sm">
             <thead className="sticky top-0 bg-card text-xs text-muted-foreground"><tr>
-              {[t("日期"),labels.daily,labels.running,labels.cycle].map(k=><th key={k} className="py-2 font-medium first:text-left">{k}</th>)}
+              {[t("日期"),t("当天用量")].map(k=><th key={k} className="py-2 font-medium first:text-left">{k}</th>)}
             </tr></thead>
-            <tbody>{detail.map((row,i)=><tr key={dates[i]} className={cn("cursor-pointer border-t hover:bg-secondary",index===i && "bg-secondary")} onClick={()=>setIndex(i)}>
+            <tbody>{detail.map((row,i)=>row.daily && <tr key={dates[i]} className={cn("cursor-pointer border-t hover:bg-secondary",index===i && "bg-secondary")} onClick={()=>{setView("daily");setIndex(i)}}>
               <td className="py-2 text-left"><button type="button">{short(dates[i])}</button></td>
-              {[row.daily,row.running].map((p,j)=><td key={j}>{p?bytes(total(p),2):"—"}</td>)}
-              <td>{row.cycle==null?"—":bytes(row.cycle,2)}</td>
+              <td>{bytes(total(row.daily),2)}</td>
             </tr>).reverse()}</tbody>
           </table>
         </div>}

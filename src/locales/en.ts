@@ -2,11 +2,11 @@
 // `a||b` is singular||plural, chosen by `{n}`.
 const en: Record<string, string> = {
   "近 30 天": "Last 30 days",
-  "每日": "Daily",
-  "区间累计": "Running total",
-  "账期已用": "Cycle used",
-  "按套餐重置日重新计数": "Restarts on the plan reset date",
-  "已记录 {n} 天": "{n} days recorded",
+  "每日使用": "Daily",
+  "累计已用": "Cycle used",
+  "当天用量": "Daily usage",
+  "已记录 {n} 天 · 合计 {amount}": "{n} day recorded · {amount} total||{n} days recorded · {amount} total",
+  "最新 {amount} · {n} 个数据点": "Latest {amount} · {n} reading||Latest {amount} · {n} readings",
   "日期": "Date",
   "流量统计": "Daily traffic",
   "全部可见节点": "All shown",
