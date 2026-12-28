@@ -2,11 +2,16 @@ import { useEffect, useRef, useState, type PointerEvent } from "react"
 import { ChevronDown, ChartColumn, RefreshCw } from "lucide-react"
 import type { Node } from "@/lib/api"
 import { httpRequest } from "@/lib/cfsmHttp"
-import { bytes, nextTrafficReset, pair } from "@/lib/format"
+import { nextTrafficReset } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { monthUsage, showsTraffic } from "./NodeCard"
 import { Flag, flagFile, hasFlag } from "./Flag"
 import { cn } from "@/lib/utils"
+
+import "./TrafficStats.css"
+
+const amount = (value:number) => (value / 1024 ** 3).toFixed(2)
+export const trafficGB = (value:number) => amount(value) + " GB"
 
 type Point = { down: number | null; up: number | null; partial: boolean; cycle?: {rx:number;tx:number} | null }
 type Mode = "daily" | "cycle"
@@ -23,6 +28,49 @@ export function history(points:(Point|null)[], node:Node) {
 }
 type Daily = { dates: string[]; values: Record<string, (Point | null)[]>; asOf: number }
 const total = (p: {down:number;up:number} | null | undefined) => p ? p.down + p.up : -1
+
+const short=(date:string)=>date.slice(5).replace("-","/")
+
+function DailyDetails({detail,dates,index,choose}:{
+  detail:ReturnType<typeof history>; dates:string[]; index:number; choose:(i:number)=>void
+}) {
+  const list = useRef<HTMLTableSectionElement>(null)
+  const [more,setMore] = useState(false)
+  useEffect(()=>{
+    const body=list.current!
+    const update=()=>setMore(body.scrollTop+body.clientHeight < body.scrollHeight-1)
+    update()
+    body.addEventListener("scroll",update)
+    window.addEventListener("resize",update)
+    return ()=>{
+      body.removeEventListener("scroll",update)
+      window.removeEventListener("resize",update)
+    }
+  },[dates])
+  useEffect(()=>{
+    const body=list.current!
+    const row=body.querySelector("tr[aria-current]")
+    if (!row) return
+    const visible=body.getBoundingClientRect(), target=row.getBoundingClientRect()
+    if (target.top<visible.top) body.scrollTop+=target.top-visible.top
+    else if (target.bottom>visible.bottom) body.scrollTop+=target.bottom-visible.bottom
+  },[index,dates])
+  return <div className="traffic-days" data-more={more}>
+    <table className="tnum">
+      <thead className="text-xs text-muted-foreground"><tr>
+        <th className="text-left font-medium">{t("日期")}</th>
+        <th className="font-medium">{t("当天用量")}</th>
+      </tr></thead>
+      <tbody ref={list}>
+        {detail.map((row,i)=>row.daily && <tr key={dates[i]} aria-current={i===index?"date":undefined} onClick={()=>choose(i)}>
+          <td className="text-left"><button type="button">{short(dates[i])}</button></td>
+          <td>{trafficGB(total(row.daily))}</td>
+        </tr>).reverse()}
+      </tbody>
+    </table>
+    {more && <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/2 z-10 -translate-x-1/2 text-muted-foreground/70"/>}
+  </div>
+}
 
 export function TrafficStats({ nodes }: { nodes: Node[] }) {
   const [open, setOpen] = useState(false)
@@ -92,22 +140,28 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
   const labels = {daily:t("每日使用"),cycle:t("累计已用")}
   const modes:Mode[]=["daily","cycle"]
   const tab=(active:boolean)=>cn("rounded-md px-2 py-1.5 text-xs",active?"bg-card font-medium shadow-sm":"text-muted-foreground hover:text-foreground")
-  const short=(date:string)=>date.slice(5).replace("-","/")
   const day = series[index]
   const peak = Math.max(1,...series.map(p => p.usage))
   const label = t("流量统计")
-  const grid = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,2.4fr)_1fr_2.1fr_1fr_1fr]"
+  const grid = cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1",
+    detail ? "md:grid-cols-[minmax(0,1.5fr)_minmax(160px,2fr)_minmax(90px,1fr)_minmax(60px,0.7fr)] md:gap-x-4" : "md:grid-cols-[minmax(0,2.4fr)_minmax(94px,1fr)_minmax(165px,2.1fr)_minmax(94px,1fr)_minmax(54px,0.7fr)]")
+  const allLabel=t("全部可见节点")+" · "+eligible.length
   return <>
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
       className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-secondary",open && "bg-secondary")}>
       <ChartColumn size={15}/>{label}<ChevronDown size={14} className={open ? "rotate-180" : ""}/>
     </button>
-    {open && <section aria-label={label} className="order-last mt-1 w-full min-w-0 rounded-xl border bg-card p-4 sm:p-5">
+    {open && <section aria-label={label} className={cn("order-last mt-1 w-full min-w-0 rounded-xl border bg-card p-4 sm:p-5",detail && "traffic-single")}>
       <div className="flex items-center justify-between gap-2">
-        <select className="max-w-[66%] truncate bg-card text-sm font-medium" aria-label={t("节点")} value={selected?.id ?? ""} onChange={e => {setFocus(e.target.value);setView("daily")}}>
-          <option value="">{t("全部可见节点")} · {eligible.length}</option>
+        <label className="relative -ml-2 inline-flex min-w-0 max-w-[65%] items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium hover:bg-secondary focus-within:ring-1">
+          {selected && <Flag code={selected.country} apiBase={selected.apiBase}/>}
+          <span aria-hidden="true" className="truncate">{selected?.name ?? allLabel}</span>
+          <ChevronDown size={14} className="shrink-0" aria-hidden="true"/>
+          <select className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label={t("节点")} value={selected?.id ?? ""} onChange={e => {setFocus(e.target.value);setView("daily")}}>
+          <option value="">{allLabel}</option>
           {eligible.map(n=><option key={n.id} value={n.id}>{emoji(n.country)}{n.name}</option>)}
-        </select>
+          </select>
+        </label>
         <button type="button" aria-label={t("刷新")} onClick={()=>{setError(false);refresh(a=>a+1)}} className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground">
           {data && new Date(data.asOf+28800000).toISOString().slice(11,16)+" UTC+8"}<RefreshCw size={14}/>
         </button>
@@ -119,14 +173,14 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
           <span className="text-xs text-muted-foreground">{t("近 30 天")}</span>
           {selected && <div className="inline-flex rounded-lg bg-secondary p-0.5">{modes.map(m=><button type="button" key={m} aria-pressed={mode===m} className={tab(mode===m)} onClick={()=>setView(m)}>{labels[m]}</button>)}</div>}
         </div>
-        <div className="my-4 grid items-center gap-8 md:gap-3 md:grid-cols-[1fr_2fr]">
+        <div className="traffic-plot my-4 grid items-center gap-8 md:gap-3 md:grid-cols-[1fr_2fr]">
           <div>
             <div className="text-xs text-muted-foreground">{day.date} · UTC+8 {day.count>0 && day.partial && t("· 记录不完整")}</div>
-            <div className="tnum my-1 text-2xl font-medium">{day.count?bytes(day.usage,2):"—"}</div>
+            <div className="tnum my-1 text-2xl font-medium">{day.count?trafficGB(day.usage):"—"}</div>
             <div className="tnum mt-1 text-xs text-muted-foreground">
               {mode==="daily"
-                ? t("已记录 {n} 天 · 合计 {amount}",{n:recorded.length,amount:recorded.length?bytes(sum,2):"—"})
-                : t("最新 {amount} · {n} 个数据点",{amount:recorded.length?bytes(recorded[recorded.length-1].usage,2):"—",n:recorded.length})}
+                ? t("已记录 {n} 天 · 合计 {amount}",{n:recorded.length,amount:recorded.length?trafficGB(sum):"—"})
+                : t("最新 {amount} · {n} 个数据点",{amount:recorded.length?trafficGB(recorded[recorded.length-1].usage):"—",n:recorded.length})}
             </div>
           </div>
           <div className="min-w-0">
@@ -152,9 +206,9 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
             {preview!==null && <span role="tooltip"
               className="tnum pointer-events-none absolute bottom-full z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-sm"
               style={{left:"clamp(5rem, "+(100*(index+.5)/series.length)+"%, 100% - 5rem)"}}>
-              {short(day.date)} · {day.count?bytes(day.usage,2):"—"}
+              {short(day.date)} · {day.count?trafficGB(day.usage):"—"}
             </span>}
-            {series.map((d,i)=><button key={d.date} type="button" aria-pressed={index===i} data-date={d.date} aria-label={d.date+" · "+(d.count?bytes(d.usage,2):"—")} onClick={()=>{endPreview();setIndex(i)}}
+            {series.map((d,i)=><button key={d.date} type="button" aria-pressed={index===i} data-date={d.date} aria-label={d.date+" · "+(d.count?trafficGB(d.usage):"—")} onClick={()=>{endPreview();setIndex(i)}}
               className={cn("min-w-0 flex-1 rounded-md py-2 text-center text-[11px] hover:bg-secondary",index===i?"bg-secondary font-semibold ring-1 ring-inset ring-foreground/20":"text-muted-foreground")}>
               <span className="mx-auto flex h-24 w-3/4 max-w-12 flex-col justify-end">
                 {d.count ? <span className="rounded-[4px]" style={{height:(100*d.usage/peak)+"%",background:"var(--rx)"}}/>
@@ -167,34 +221,25 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
         </div>
         <div className={cn(grid,"hidden border-t py-2 text-right text-xs text-muted-foreground md:grid")}>
           <span className="text-left">{t("节点")}</span>
-          <span>{t("当日合计")}</span><span>{t("本期已用 / 额度")}</span><span>{t("剩余")}</span><span>{t("重置")}</span>
+          {!detail && <span>{t("当日合计")}</span>}<span>{t("本期已用 / 额度")}</span><span>{t("剩余")}</span><span>{t("重置")}</span>
         </div>
         {scope.map(n=>{
           const p=point(n,index), limit=n.traffic_limit, used=monthUsage(n)
           const reset=limit?nextTrafficReset(n.traffic_reset_day):null
           return <div key={n.id} className={cn(grid,"tnum border-t py-2.5 text-right text-xs lg:text-sm")}>
-            <button type="button" className="flex min-w-0 items-center gap-1.5 text-left font-medium hover:underline" title={n.name} onClick={()=>{setFocus(selected?"":n.id);setView("daily")}}><Flag code={n.country} apiBase={n.apiBase}/><span className="truncate">{n.name}</span></button>
-            <strong className="font-semibold">{p?bytes(total(p),2):"—"}</strong>
+            <button type="button" className={cn("flex min-w-0 items-center gap-1.5 text-left font-medium hover:underline",detail && "max-md:col-span-2")} title={n.name} onClick={()=>{setFocus(selected?"":n.id);setView("daily")}}><Flag code={n.country} apiBase={n.apiBase}/><span className="truncate">{n.name}</span></button>
+            {!detail && <strong className="font-semibold">{p?trafficGB(total(p)):"—"}</strong>}
             <span className="max-md:col-span-2 max-md:text-left">
-              <span className="md:hidden">{t("本期")+" "}</span>{limit?pair(used,limit):bytes(used)}
+              <span className="md:hidden">{t("本期")+" "}</span>{limit?amount(used)+" / "+trafficGB(limit):trafficGB(used)}
             </span>
             <span className={cn("max-md:text-left",limit>0 && used>=limit*.9 && "text-hot")}>
-              <span className="md:hidden">{t("剩余")+" "}</span>{limit?bytes(Math.max(0,limit-used)):"—"}
+              <span className="md:hidden">{t("剩余")+" "}</span>{limit?trafficGB(Math.max(0,limit-used)):"—"}
             </span>
             <span className="text-muted-foreground" title={reset?.date}><span className="md:hidden">{t("重置")+" "}</span>{reset?reset.date.slice(5).replace("-","/"):"—"}</span>
           </div>
         })}
-        {detail && <div className="mt-2 max-h-72 overflow-auto border-y">
-          <table className="tnum w-full text-right text-[11px] sm:text-sm">
-            <thead className="sticky top-0 bg-card text-xs text-muted-foreground"><tr>
-              {[t("日期"),t("当天用量")].map(k=><th key={k} className="py-2 font-medium first:text-left">{k}</th>)}
-            </tr></thead>
-            <tbody>{detail.map((row,i)=>row.daily && <tr key={dates[i]} className={cn("cursor-pointer border-t hover:bg-secondary",index===i && "bg-secondary")} onClick={()=>{setView("daily");setIndex(i)}}>
-              <td className="py-2 text-left"><button type="button">{short(dates[i])}</button></td>
-              <td>{bytes(total(row.daily),2)}</td>
-            </tr>).reverse()}</tbody>
-          </table>
-        </div>}
+        {detail && selected && <DailyDetails key={selected.id} detail={detail} dates={dates} index={index}
+          choose={i=>{setView("daily");setIndex(i)}}/>}
       </>}
     </section>}
   </>

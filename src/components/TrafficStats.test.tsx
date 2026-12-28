@@ -30,6 +30,9 @@ test("daily transfer loads on demand, keeps hidden nodes out and switches day an
     await act(async()=>el.querySelector<HTMLButtonElement>('button[title="a"]')!.click())
     const modes=el.querySelectorAll<HTMLButtonElement>("button[aria-pressed]:not([data-date])")
     expect(modes).toHaveLength(2)
+    expect(el.querySelector("strong")).toBeNull()
+    expect(el.textContent).toContain("1.00 / 10.00 GB")
+    expect(el.querySelector("tbody tr[aria-current]")?.textContent).toBe("12/293.00 GB")
     expect(el.textContent).toContain("6.00 GB")
     expect(el.querySelectorAll("thead th")).toHaveLength(2)
     expect(el.querySelectorAll("tbody tr")).toHaveLength(2)
@@ -55,4 +58,11 @@ test("daily usage stays separate from billing resets and missing samples",async(
  expect(rows[2].daily).toEqual({down:2,up:1,partial:false})
  expect(rows[2].cycle).toBe(1)
 
+})
+
+test("all traffic figures use GB with two decimals", async()=>{
+  const {trafficGB}=await import("./TrafficStats")
+  expect(trafficGB(450.50*1024**2)).toBe("0.44 GB")
+  expect(trafficGB(0)).toBe("0.00 GB")
+  expect(trafficGB(1024**4)).toBe("1024.00 GB")
 })

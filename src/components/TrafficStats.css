@@ -1,0 +1,67 @@
+.traffic-days {
+  position: relative;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.traffic-days table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: right;
+  font-size: 13px;
+}
+.traffic-days tbody {
+  display: block;
+  max-height: 252px;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scrollbar-width: thin;
+}
+.traffic-days[data-more=true]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--card));
+}
+.traffic-days tr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  height: 36px;
+  padding-inline: 8px;
+  scroll-snap-align: start;
+}
+.traffic-days tbody tr {
+  cursor: pointer;
+  border-radius: 6px;
+}
+.traffic-days tbody tr:not([aria-current]) + tr:not([aria-current]) {
+  background-image: linear-gradient(var(--border),var(--border));
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+}
+.traffic-days tr[aria-current], .traffic-days tbody tr:hover {
+  background-color: var(--secondary);
+}
+@media (min-width: 1024px) {
+  .traffic-single {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) clamp(270px,24%,330px);
+    column-gap: 28px;
+    align-items: center;
+  }
+  .traffic-days {
+    grid-column: 2;
+    grid-row: 1/6;
+    align-self: start;
+    margin-top: 0;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    padding-left: 22px;
+  }
+  .traffic-days tbody { max-height: 288px; }
+  .traffic-single .traffic-plot { grid-template-columns: minmax(190px,1fr) 2.5fr; }
+  .traffic-single [data-date] > span { height: 126px; }
+}
