@@ -1,3 +1,4 @@
+import { ArrowUpDown } from "lucide-react"
 import { useEffect, useRef } from "react"
 
 import { ChoiceMenu } from "@/components/ChoiceMenu"
@@ -52,10 +53,10 @@ export function Toolbar({ query, sort, view, ping = true, onQuery, onSort, onVie
   const sorts = SORTS.filter(([key]) => ping || key !== "ping").map(([value, label]) => ({ value, label: t(label) }))
   const current = sorts.find((s) => s.value === sort)?.label ?? sorts[0].label
   return (
-    <div className="flex w-full items-center gap-2 sm:w-auto">
+    <div className="flex items-center gap-2 max-sm:min-w-0 max-sm:flex-1">
       <label className="group/search relative min-w-0 flex-1 sm:flex-initial">
         <span className="sr-only">{t("搜索节点")}</span>
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground max-[360px]:hidden" />
         <input
           ref={inputRef}
           type="text"
@@ -70,7 +71,7 @@ export function Toolbar({ query, sort, view, ping = true, onQuery, onSort, onVie
             else inputRef.current?.blur()
           }}
           placeholder={t("搜索")}
-          className={`${FIELD} w-full pr-7 pl-8 placeholder:text-muted-foreground sm:w-44`}
+          className={`${FIELD} w-full pr-7 pl-8 placeholder:text-muted-foreground max-[360px]:pl-2 sm:w-44`}
         />
         {query ? (
           <button
@@ -100,10 +101,11 @@ export function Toolbar({ query, sort, view, ping = true, onQuery, onSort, onVie
         value={sort}
         items={sorts}
         onPick={(next) => onSort(next)}
-        buttonClassName={TOOLBAR_BUTTON}
+        buttonClassName={`${TOOLBAR_BUTTON} max-sm:w-10 max-sm:justify-center max-sm:px-0`}
       >
-        <span>{current}</span>
-        <SortIcon className="size-3.5 text-muted-foreground" />
+        <span className="max-sm:hidden">{current}</span>
+        <SortIcon className="size-3.5 text-muted-foreground max-sm:hidden" />
+        <ArrowUpDown size={18} className="sm:hidden" aria-hidden />
       </ChoiceMenu>
       {/* Cards or a table. The table needs a laptop's width to be worth it, so a
           phone is not offered it. */}

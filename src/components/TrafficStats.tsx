@@ -148,9 +148,9 @@ export function TrafficStats({ nodes, children }: { nodes: Node[]; children?: Re
     detail ? "md:grid-cols-[minmax(0,1.5fr)_minmax(160px,2fr)_minmax(90px,1fr)_minmax(60px,0.7fr)] md:gap-x-4" : "md:grid-cols-[minmax(0,2.4fr)_minmax(94px,1fr)_minmax(165px,2.1fr)_minmax(94px,1fr)_minmax(54px,0.7fr)]")
   const allLabel=t("全部可见节点")+" · "+eligible.length
   return <>
-    <div className="contents sm:ml-auto sm:flex sm:items-center sm:gap-2">
+    <div className="flex items-center gap-2 max-sm:w-full max-sm:min-w-0 sm:ml-auto">
       {eligible.length > 0 && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={TOOLBAR_BUTTON}>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(TOOLBAR_BUTTON, "max-sm:shrink-0")}>
           <ChartColumn size={14} className="text-muted-foreground"/>
           {label}
           <ChevronDown size={14} className={cn("text-muted-foreground", open && "rotate-180")}/>
