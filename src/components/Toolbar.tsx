@@ -6,9 +6,11 @@ import { GridIcon, RowsIcon, SearchIcon, SortIcon } from "@/components/icons"
 import { SORTS, type SortKey } from "@/lib/filter"
 import { t } from "@/lib/i18n"
 
-// One look for both controls, at the height of the group tabs beside them.
+// Shared by the traffic toggle, search field and sort menu.
 const FIELD =
   "h-10 rounded-lg border bg-card text-base sm:h-[34px] outline-none transition-colors hover:border-ring focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-xs"
+
+export const TOOLBAR_BUTTON = `${FIELD} inline-flex cursor-pointer items-center gap-1.5 pr-2 pl-2.5 whitespace-nowrap aria-expanded:border-ring`
 
 /**
  * Search and order, at the end of the row the group tabs are on. Deliberately
@@ -50,7 +52,7 @@ export function Toolbar({ query, sort, view, ping = true, onQuery, onSort, onVie
   const sorts = SORTS.filter(([key]) => ping || key !== "ping").map(([value, label]) => ({ value, label: t(label) }))
   const current = sorts.find((s) => s.value === sort)?.label ?? sorts[0].label
   return (
-    <div className="flex w-full items-center gap-2 sm:w-auto xl:ml-auto">
+    <div className="flex w-full items-center gap-2 sm:w-auto">
       <label className="group/search relative min-w-0 flex-1 sm:flex-initial">
         <span className="sr-only">{t("搜索节点")}</span>
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -98,7 +100,7 @@ export function Toolbar({ query, sort, view, ping = true, onQuery, onSort, onVie
         value={sort}
         items={sorts}
         onPick={(next) => onSort(next)}
-        buttonClassName={`${FIELD} inline-flex cursor-pointer items-center gap-1.5 pr-2 pl-2.5 whitespace-nowrap aria-expanded:border-ring`}
+        buttonClassName={TOOLBAR_BUTTON}
       >
         <span>{current}</span>
         <SortIcon className="size-3.5 text-muted-foreground" />

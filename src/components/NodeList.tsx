@@ -125,18 +125,19 @@ export function NodeList({ nodes, groups, ungrouped, group, shown, counts, filte
             })}
           </div>
         )}
-        <TrafficStats nodes={shown} />
-        {toolbar && nodes.length > 1 && (
-          <Toolbar
-            query={filters.query}
-            sort={filters.sort}
-            ping={ping}
-            onQuery={(query) => onFilters({ ...filters, query })}
-            onSort={(sort) => onFilters({ ...filters, sort })}
-            view={view}
-            onView={onView}
-          />
-        )}
+        <TrafficStats nodes={shown}>
+          {toolbar && nodes.length > 1 && (
+            <Toolbar
+              query={filters.query}
+              sort={filters.sort}
+              ping={ping}
+              onQuery={(query) => onFilters({ ...filters, query })}
+              onSort={(sort) => onFilters({ ...filters, sort })}
+              view={view}
+              onView={onView}
+            />
+          )}
+        </TrafficStats>
       </div>
 
       {nodes.length === 0 ? (

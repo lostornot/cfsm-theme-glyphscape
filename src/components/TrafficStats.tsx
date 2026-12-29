@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { ChevronDown, ChartColumn, RefreshCw } from "lucide-react"
 import type { Node } from "@/lib/api"
 import { httpRequest } from "@/lib/cfsmHttp"
 import { nextTrafficReset } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { monthUsage, showsTraffic } from "./NodeCard"
+import { TOOLBAR_BUTTON } from "./Toolbar"
 import { Flag, flagFile, hasFlag } from "./Flag"
 import { cn } from "@/lib/utils"
 
@@ -72,7 +73,7 @@ function DailyDetails({detail,dates,index,choose}:{
   </div>
 }
 
-export function TrafficStats({ nodes }: { nodes: Node[] }) {
+export function TrafficStats({ nodes, children }: { nodes: Node[]; children?: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [data, setData] = useState<Daily>()
   const [error, setError] = useState(false)
@@ -116,7 +117,7 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
     return () => { active = false }
   }, [open, attempt, turnstile])
 
-  if (!eligible.length) return null
+  if (!eligible.length && !children) return null
   const selected = eligible.find(n => n.id === focus)
   const scope = selected ? [selected] : eligible
   const mode = !selected && view==="cycle" ? "daily" : view
@@ -147,11 +148,17 @@ export function TrafficStats({ nodes }: { nodes: Node[] }) {
     detail ? "md:grid-cols-[minmax(0,1.5fr)_minmax(160px,2fr)_minmax(90px,1fr)_minmax(60px,0.7fr)] md:gap-x-4" : "md:grid-cols-[minmax(0,2.4fr)_minmax(94px,1fr)_minmax(165px,2.1fr)_minmax(94px,1fr)_minmax(54px,0.7fr)]")
   const allLabel=t("全部可见节点")+" · "+eligible.length
   return <>
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-      className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-secondary",open && "bg-secondary")}>
-      <ChartColumn size={15}/>{label}<ChevronDown size={14} className={open ? "rotate-180" : ""}/>
-    </button>
-    {open && <section aria-label={label} className={cn("order-last mt-1 w-full min-w-0 rounded-xl border bg-card p-4 sm:p-5",detail && "traffic-single")}>
+    <div className="contents sm:ml-auto sm:flex sm:items-center sm:gap-2">
+      {eligible.length > 0 && (
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={TOOLBAR_BUTTON}>
+          <ChartColumn size={14} className="text-muted-foreground"/>
+          {label}
+          <ChevronDown size={14} className={cn("text-muted-foreground", open && "rotate-180")}/>
+        </button>
+      )}
+      {children}
+    </div>
+    {eligible.length > 0 && open && <section aria-label={label} className={cn("order-last mt-1 w-full min-w-0 rounded-xl border bg-card p-4 sm:p-5",detail && "traffic-single")}>
       <div className="flex items-center justify-between gap-2">
         <label className="relative -ml-2 inline-flex min-w-0 max-w-[65%] items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium hover:bg-secondary focus-within:ring-1">
           {selected && <Flag code={selected.country} apiBase={selected.apiBase}/>}
